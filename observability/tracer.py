@@ -1,6 +1,6 @@
 import os
 from phoenix.otel import register
-from opentelemetry.instrumentation.openai import OpenAIInstrumentor
+from openinference.instrumentation.openai import OpenAIInstrumentor
 from openinference.semconv.trace import SpanAttributes
 from opentelemetry.trace import Status, StatusCode
 from openinference.instrumentation import TracerProvider
@@ -15,6 +15,7 @@ phoenix_collector_endpoint = os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "").rstrip(
 tracer_provider = register(
     project_name="agent-eval",
     endpoint=f"{phoenix_collector_endpoint}/v1/traces",
+    headers={"Authorization": f"Bearer {phoenix_api_key}"},
 )
 
 OpenAIInstrumentor().instrument(tracer_provider=tracer_provider)

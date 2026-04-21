@@ -6,6 +6,7 @@ from agents.sql_agent import SalesAgent
 from agents.analyser_agent import DataAnalyzer
 from agents.visualizer_agent import VisualizerAgent
 from core.config import OpenAIConfig
+from core.tools import TOOLS
 from observability.tracer import tracer
 
 
@@ -21,52 +22,7 @@ class Runner:
         """
         self.client = OpenAI(api_key=OpenAIConfig.API_KEY)
         self.model = OpenAIConfig.MODEL
-        self.tools = [
-            {
-                "type": "function",
-                "function": {
-                    "name": "lookup_sales_data",
-                    "description": "Look up data from Store Sales Price Elasticity Promotions dataset",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "prompt": {"type": "string", "description": "The unchanged prompt that the user provided."}
-                        },
-                        "required": ["prompt"],
-                    },
-                },
-            },
-            {
-                "type": "function",
-                "function": {
-                    "name": "analyze_sales_data",
-                    "description": "Analyze sales data to extract insights",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "data": {"type": "string", "description": "The lookup_sales_data tool's output."},
-                            "prompt": {"type": "string", "description": "The unchanged prompt that the user provided."},
-                        },
-                        "required": ["data", "prompt"],
-                    },
-                },
-            },
-            {
-                "type": "function",
-                "function": {
-                    "name": "generate_visualization",
-                    "description": "Generate Python code to create data visualizations",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "data": {"type": "string", "description": "The lookup_sales_data tool's output."},
-                            "visualization_goal": {"type": "string", "description": "The goal of the visualization."},
-                        },
-                        "required": ["data", "visualization_goal"],
-                    },
-                },
-            },
-        ]
+        self.tools = TOOLS
         self.tool_implementations = {
             "lookup_sales_data": sales_agent.lookup_sales_data,
             "analyze_sales_data": data_analyzer.analyze_sales_data,
@@ -141,7 +97,7 @@ if __name__ == "__main__":
         data_analyzer=DataAnalyzer(),
         visualizer_agent=VisualizerAgent(),
     )
-    user_prompt = "Give me the code for graph of sales by store in Nov 2021, and tell me what trends you see."
+    user_prompt = "What was the average quantity sold per transaction?."
     final_response = runner.start_main_span(user_prompt)
     print("Final Response from Agent:")
     print(final_response)
